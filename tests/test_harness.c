@@ -208,7 +208,8 @@ int compile_and_expect_failure(const char *name, bool cpp_output,
         int run = system(cmd);
         FILE *err = fopen(err_path, "r");
         if (err) {
-            fread(actual, 1, sizeof(actual) - 1, err);
+            size_t count = fread(actual, 1, sizeof(actual) - 1, err);
+            actual[count] = '\0';
             fclose(err);
         }
         if (run == 0 || !strstr(actual, expected_stderr)) {

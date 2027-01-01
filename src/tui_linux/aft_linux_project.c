@@ -38,8 +38,11 @@ void add_failure_diagnostic(const char *message) {
     item->source_column = 1;
     if (sscanf(message, "Line %d:", &item->source_line) != 1)
         item->source_line = 1;
-    strncpy(item->message, message, sizeof(item->message) - 1);
-    item->message[sizeof(item->message) - 1] = '\0';
+    size_t message_length = strlen(message);
+    if (message_length >= sizeof(item->message))
+        message_length = sizeof(item->message) - 1;
+    memcpy(item->message, message, message_length);
+    item->message[message_length] = '\0';
     diagnostics.errors = 1;
 }
 
