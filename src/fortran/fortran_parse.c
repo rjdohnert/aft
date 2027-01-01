@@ -1448,7 +1448,7 @@ bool fortran_parse_unit_header(char *text, int line,
                              line, diagnostic, diagnostic_size);
     }
     if (!unit->result_name[0])
-        strncpy(unit->result_name, unit->name, sizeof(unit->result_name) - 1);
+        aft_str_copy(unit->result_name, sizeof(unit->result_name), unit->name);
 
     *out_unit = unit;
     return true;

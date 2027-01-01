@@ -193,8 +193,8 @@ static void fortran_validate_block(FortranNode *program, FortranUnit *unit,
         }
         if (node->kind == FT_FORMAT && unit->format_count < 64) {
             unit->formats[unit->format_count].label = node->label;
-            strncpy(unit->formats[unit->format_count].format, node->format,
-                    sizeof(unit->formats[0].format) - 1);
+            aft_str_copy(unit->formats[unit->format_count].format,
+                         sizeof(unit->formats[0].format), node->format);
             unit->format_count++;
         }
         if (node->kind == FT_DECL) {
@@ -234,8 +234,8 @@ static void fortran_validate_block(FortranNode *program, FortranUnit *unit,
                     sym.is_allocatable = node->is_allocatable;
                     sym.intent = node->intent;
                     if (node->derived_type[0])
-                        strncpy(sym.derived_type, node->derived_type,
-                                sizeof(sym.derived_type) - 1);
+                        aft_str_copy(sym.derived_type, sizeof(sym.derived_type),
+                                     node->derived_type);
                     if (sym.is_const && init_val) {
                         int cv = 0;
                         if (fortran_is_int_lit(init_val, &cv)) {

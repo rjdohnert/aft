@@ -738,7 +738,7 @@ static void cobol_emit_stmt(Emitter *emitter, CobolNode *node,
                     }
                     if (expect_delim) {
                         if (operand_count > 0 && _stricmp(tok, "SIZE") != 0)
-                            strncpy(delims[operand_count - 1], tok, 127);
+                            aft_str_copy(delims[operand_count - 1], sizeof(delims[0]), tok);
                         expect_delim = false;
                         continue;
                     }
@@ -1184,7 +1184,7 @@ static void cobol_emit_stmt(Emitter *emitter, CobolNode *node,
                     if (!p || !*p) break;
                     sscanf(p, "%127s", token);
                     if (_stricmp(token, "RETURNING") == 0) break;
-                    strncpy(args[argc], token, sizeof(args[argc]) - 1);
+                    aft_str_copy(args[argc], sizeof(args[argc]), token);
                     strcpy(modes[argc], current_mode == 1 ? "value" :
                            current_mode == 2 ? "content" : "reference");
                     arg_data[argc] = cobol_find_data(data_list, token);

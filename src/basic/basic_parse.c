@@ -313,7 +313,10 @@ const char *basic_find_kw(const char *s, const char *kw) {
 
 void basic_copy(char *dst, size_t n, const char *src) {
     if (!n) return;
-    snprintf(dst, n, "%s", src);
+    size_t len = src ? strlen(src) : 0;
+    if (len >= n) len = n - 1;
+    if (len) memcpy(dst, src, len);
+    dst[len] = '\0';
 }
 
 bool basic_identifier_char(char c) {
@@ -730,11 +733,11 @@ BasicNode *basic_parse_one(BasicLine *line, char *diag, size_t ds) {
             char *space = strpbrk(call_text, " \t");
             if (space) {
                 *space = '\0';
-                char normalized[768];
-                snprintf(normalized, sizeof(normalized), "%s(%s)",
+                char normalized[1600];
+                snprintf(normalized, sizeof(normalized), "%.765s(%.765s)",
                          call_text, aft_trim(space + 1));
                 basic_copy(n->a, sizeof(n->a), normalized);
-            } else snprintf(n->a, sizeof(n->a), "%s()", call_text);
+            } else snprintf(n->a, sizeof(n->a), "%.765s()", call_text);
         } else basic_copy(n->a, sizeof(n->a), call_text);
         return n;
     }

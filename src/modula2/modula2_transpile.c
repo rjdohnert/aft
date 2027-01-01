@@ -391,14 +391,14 @@ static void m2_term(M2State *s) {
             char rhs[1024] = {0};
             aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
             s->out = &tmp; m2_unary(s); s->out = orig;
-            char comb[1024];
+            char comb[2112];
             snprintf(comb, sizeof(comb), "aft_m2_div(%s, %s)", lhs, rhs);
             aft_str_copy(lhs, sizeof(lhs), comb);
         } else if (m2_accept_kw(s, "MOD")) {
             char rhs[1024] = {0};
             aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
             s->out = &tmp; m2_unary(s); s->out = orig;
-            char comb[1024];
+            char comb[2112];
             snprintf(comb, sizeof(comb), "aft_m2_mod(%s, %s)", lhs, rhs);
             aft_str_copy(lhs, sizeof(lhs), comb);
         } else {
@@ -407,7 +407,7 @@ static void m2_term(M2State *s) {
             char rhs[1024] = {0};
             aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
             s->out = &tmp; m2_unary(s); s->out = orig;
-            char comb[1024];
+            char comb[2112];
             snprintf(comb, sizeof(comb), "(%s %c %s)", lhs, op, rhs);
             aft_str_copy(lhs, sizeof(lhs), comb);
         }

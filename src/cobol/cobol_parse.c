@@ -1205,7 +1205,7 @@ bool cobol_parse_line(char *line, int number, int column, CobolNode **head,
             sscanf(aft_trim((char *)thru), "%127s", node->name2);
         }
         if (sscanf(rest, "%127s %d", para, &times) >= 1) {
-            strncpy(node->name, para, sizeof(node->name) - 1);
+            aft_str_copy(node->name, sizeof(node->name), para);
             node->repeat_count = times > 1 ? times : 1;
         }
         const char *times_word = cobol_find_word(rest, "TIMES");

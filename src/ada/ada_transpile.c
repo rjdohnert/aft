@@ -253,7 +253,7 @@ static bool ada_expect_kw(AdaState *s, const char *kw) {
 }
 
 static void ada_make_cname(const AdaState *s, const char *name, char *out, size_t n) {
-    if (s->pkg_prefix[0]) snprintf(out, n, "%s__%s", s->pkg_prefix, name);
+    if (s->pkg_prefix[0]) snprintf(out, n, "%.94s__%.94s", s->pkg_prefix, name);
     else aft_str_copy(out, n, name);
 }
 
@@ -604,10 +604,10 @@ static AdaTypeKind ada_primary(AdaState *s) {
             } else if (_stricmp(member, "all") == 0) {
                 snprintf(cname, sizeof(cname), "(*%s)", sym ? sym->c_name : name);
             } else if (sym && sym->kind == ADAT_ACCESS) {
-                snprintf(cname, sizeof(cname), "%s->%s", sym->c_name, member);
+                snprintf(cname, sizeof(cname), "%.120s->%.120s", sym->c_name, member);
             } else {
                 /* Record field access */
-                snprintf(cname, sizeof(cname), "%s.%s", sym ? sym->c_name : name, member);
+                snprintf(cname, sizeof(cname), "%.120s.%.120s", sym ? sym->c_name : name, member);
             }
         } else if (sym) {
             aft_str_copy(cname, sizeof(cname), sym->c_name);
@@ -716,7 +716,7 @@ static AdaTypeKind ada_power(AdaState *s) {
         char rhs[1024] = {0};
         aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
         s->out = &tmp; AdaTypeKind rk = ada_unary(s); s->out = orig;
-        char comb[1024];
+        char comb[2112];
         if (k == ADAT_FLOAT || rk == ADAT_FLOAT) {
             snprintf(comb, sizeof(comb), "pow((double)(%s), (double)(%s))", lhs, rhs);
             k = ADAT_FLOAT;
@@ -743,14 +743,14 @@ static AdaTypeKind ada_term(AdaState *s) {
             char rhs[1024] = {0};
             aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
             s->out = &tmp; ada_power(s); s->out = orig;
-            char comb[1024];
+            char comb[2112];
             snprintf(comb, sizeof(comb), "aft_ada_mod(%s, %s)", lhs, rhs);
             aft_str_copy(lhs, sizeof(lhs), comb);
         } else if (ada_accept_kw(s, "rem")) {
             char rhs[1024] = {0};
             aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
             s->out = &tmp; ada_power(s); s->out = orig;
-            char comb[1024];
+            char comb[2112];
             snprintf(comb, sizeof(comb), "aft_ada_rem(%s, %s)", lhs, rhs);
             aft_str_copy(lhs, sizeof(lhs), comb);
         } else {
@@ -760,7 +760,7 @@ static AdaTypeKind ada_term(AdaState *s) {
             aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
             s->out = &tmp; AdaTypeKind rk = ada_power(s); s->out = orig;
             if (rk == ADAT_FLOAT) k = ADAT_FLOAT;
-            char comb[1024];
+            char comb[2112];
             snprintf(comb, sizeof(comb), "(%s %c %s)", lhs, op, rhs);
             aft_str_copy(lhs, sizeof(lhs), comb);
         }
@@ -785,7 +785,7 @@ static AdaTypeKind ada_simple(AdaState *s) {
         char rhs[1024] = {0};
         aft_emit_init(&tmp, rhs, sizeof(rhs), orig->cpp, NULL);
         s->out = &tmp; AdaTypeKind rk = ada_term(s); s->out = orig;
-        char comb[1024];
+        char comb[2112];
         if (tk == ADA_AMP) {
             snprintf(comb, sizeof(comb), "aft_ada_cat(%s, %s)", lhs, rhs);
             k = ADAT_STR;
@@ -1034,9 +1034,9 @@ static void ada_stmt(AdaState *s) {
             } else if (_stricmp(member, "all") == 0) {
                 snprintf(cname, sizeof(cname), "(*%s)", sym ? sym->c_name : name);
             } else if (sym && sym->kind == ADAT_ACCESS) {
-                snprintf(cname, sizeof(cname), "%s->%s", sym->c_name, member);
+                snprintf(cname, sizeof(cname), "%.120s->%.120s", sym->c_name, member);
             } else {
-                snprintf(cname, sizeof(cname), "%s.%s", sym ? sym->c_name : name, member);
+                snprintf(cname, sizeof(cname), "%.120s.%.120s", sym ? sym->c_name : name, member);
             }
         } else if (sym) {
             aft_str_copy(cname, sizeof(cname), sym->c_name);
@@ -1776,7 +1776,7 @@ static void ada_parse_decls(AdaState *s, Emitter *decls, Emitter *procs) {
                 int arity = s->procs[p_idx].pcount;
                 for (int pi = 0; pi < p_idx; pi++) {
                     if (_stricmp(s->procs[pi].name, qual) == 0 && s->procs[pi].pcount != arity) {
-                        snprintf(pcname, sizeof(pcname), "%s__a%d", s->procs[p_idx].c_name, arity);
+                        snprintf(pcname, sizeof(pcname), "%.176s__a%d", s->procs[p_idx].c_name, arity);
                         aft_str_copy(s->procs[p_idx].c_name, 192, pcname);
                         break;
                     }
@@ -1916,7 +1916,7 @@ static void ada_parse_decls(AdaState *s, Emitter *decls, Emitter *procs) {
             }
             ada_add_ex(s, names[i], vcname, tn, tk, dims, lb[0], ub[0], lb[1], ub[1], elem, has_range, false, is_const, false);
             if (s->pkg_prefix[0]) {
-                char qual[256]; snprintf(qual, sizeof(qual), "%s.%s", s->pkg_prefix, names[i]);
+                char qual[256]; snprintf(qual, sizeof(qual), "%.127s.%.127s", s->pkg_prefix, names[i]);
                 ada_add_ex(s, qual, vcname, tn, tk, dims, lb[0], ub[0], lb[1], ub[1], elem, has_range, false, is_const, false);
             }
         }

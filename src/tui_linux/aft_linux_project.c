@@ -11,7 +11,7 @@ void put_output(const char *output) {
     reset_buffer(&target);
     target.count = 0;
     target.language = cpp_output ? LANG_CPP : LANG_C;
-    strncpy(target.path, path, sizeof(target.path) - 1);
+    { size_t _n = strlen(path); if (_n >= sizeof(target.path)) _n = sizeof(target.path) - 1; memcpy(target.path, path, _n); target.path[_n] = '\0'; }
     const char *line = output;
     while (*line) {
         const char *end = strpbrk(line, "\r\n");
@@ -288,7 +288,7 @@ void recover_file(void) {
     free(line);
     fclose(file);
     if (!source.count) append_line(&source, "");
-    strncpy(source.path, original, sizeof(source.path) - 1);
+    { size_t _n = strlen(original); if (_n >= sizeof(source.path)) _n = sizeof(source.path) - 1; memcpy(source.path, original, _n); source.path[_n] = '\0'; }
     source.language = language_from_path(source.path);
     source.dirty = true;
     add_recent(original);
@@ -317,9 +317,13 @@ void load_session(void) {
     int row = 0, col = 0;
     while (fscanf(file, "%31[^=]=%1023[^\n]\n", key, value) == 2) {
         if (strcmp(key, "recent") == 0) {
-            if (recent_count < 8)
-                strncpy(recent_files[recent_count++], value,
-                        sizeof(recent_files[0]) - 1);
+            if (recent_count < 8) {
+                char *dst = recent_files[recent_count++];
+                size_t _n = strlen(value);
+                if (_n >= sizeof(recent_files[0])) _n = sizeof(recent_files[0]) - 1;
+                memcpy(dst, value, _n);
+                dst[_n] = '\0';
+            }
         }
         else if (strcmp(key, "last") == 0) {
             free(last);
