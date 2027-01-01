@@ -546,7 +546,7 @@ void cobol_emit_display(Emitter *emitter, const char *expr,
                 aft_emit_text(emitter, " << aft_cobol_signed_text(");
                 cobol_emit_ref(emitter, data_list, token);
                 aft_emit_text(emitter, ", %d)", d->sign_trailing);
-            } else if (d && d->parent &&
+            } else if (d &&
                        (strcmp(d->type, "char") == 0 ||
                         strcmp(d->type, "edited") == 0)) {
                 aft_emit_text(emitter, " << aft_cobol_fixed_text(");
@@ -606,15 +606,15 @@ void cobol_emit_display(Emitter *emitter, const char *expr,
                     goto next_display_item;
                 }
                 else if (data && strcmp(data->type, "edited") == 0) fmt = "%s";
-                else if (data && data->parent &&
+                else if (data &&
                          (strcmp(data->type, "char") == 0 ||
                           strcmp(data->type, "edited") == 0)) {
                     aft_emit_indent(emitter);
-                    aft_emit_text(emitter, "fprintf(%s, \"%%.*s\", %d, ",
-                                  error_stream ? "stderr" : "stdout",
-                                  data->storage_size);
+                    aft_emit_text(emitter, "fputs(aft_cobol_fixed_text(");
                     cobol_emit_ref(emitter, data_list, token);
-                    aft_emit_text(emitter, ");\n");
+                    aft_emit_text(emitter, ", %d), %s);\n",
+                                  data->storage_size,
+                                  error_stream ? "stderr" : "stdout");
                     goto next_display_item;
                 }
             }

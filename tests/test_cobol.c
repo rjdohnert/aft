@@ -110,9 +110,9 @@ int main(void) {
         "  DISPLAY OUT.\n"
         "  STOP RUN.\n";
     failures += compile_and_run("strings_cbl_c", LANG_CBL, cbl_strings, false,
-                                "ZXCD");
+                                "ZX CD");
     failures += compile_and_run("strings_cbl_cpp", LANG_CBL, cbl_strings, true,
-                                "ZXCD");
+                                "ZX CD");
 
     {
         const char *cbl_file =
@@ -473,9 +473,9 @@ int main(void) {
         "  DISPLAY BUFFER.\n"
         "  STOP RUN.\n";
     failures += compile_and_run("m2_modes_c", LANG_CBL, cbl_milestone_call_modes,
-                                false, "Z\nB");
+                                false, "Z  \nB");
     failures += compile_and_run("m2_modes_cpp", LANG_CBL,
-                                cbl_milestone_call_modes, true, "Z\nB");
+                                cbl_milestone_call_modes, true, "Z  \nB");
 
     const char *cbl_milestone_file =
         "IDENTIFICATION DIVISION.\n"
@@ -723,9 +723,9 @@ int main(void) {
             "  ON OVERFLOW\nMOVE 9 TO COUNT-1\n"
             "END-UNSTRING.\nDISPLAY A DELIM COUNT-1 TALLY.\nSTOP RUN.\n";
         failures += compile_and_run("cobol_unstring_c", LANG_CBL, unstring,
-                                    false, "A   ,1");
+                                    false, "A   ,91");
         failures += compile_and_run("cobol_unstring_cpp", LANG_CBL, unstring,
-                                    true, "A   ,1");
+                                    true, "A   ,91");
     }
     {
         static char output[131072], diagnostic[512] = {0};
@@ -853,9 +853,9 @@ int main(void) {
             "           DISPLAY CNT ' ' S ' ' OUT.\n"
             "           STOP RUN.\n";
         failures += compile_and_run("cbl_str_insp_c", LANG_CBL, cbl_str_insp, false,
-                                    "2 ABABA HELLO WORLD");
+                                    "02 ABABA      HELLO WORLD");
         failures += compile_and_run("cbl_str_insp_cpp", LANG_CBL, cbl_str_insp, true,
-                                    "2 ABABA HELLO WORLD");
+                                    "02 ABABA      HELLO WORLD");
     }
 
     /* COBOL: PERFORM VARYING ... AFTER */
@@ -912,8 +912,10 @@ int main(void) {
             "           STRING 'WORLD' DELIMITED BY SIZE INTO OUT WITH POINTER PTR.\n"
             "           DISPLAY OUT ' ' PTR.\n"
             "           STOP RUN.\n";
-        failures += compile_and_run("cbl_str_ptr_c", LANG_CBL, cbl_str_ptr, false, "HELLO WORLD 12");
-        failures += compile_and_run("cbl_str_ptr_cpp", LANG_CBL, cbl_str_ptr, true, "HELLO WORLD 12");
+        failures += compile_and_run("cbl_str_ptr_c", LANG_CBL, cbl_str_ptr, false,
+                                    "HELLO WORLD          12");
+        failures += compile_and_run("cbl_str_ptr_cpp", LANG_CBL, cbl_str_ptr, true,
+                                    "HELLO WORLD          12");
     }
 
     /* COBOL: single-line WHEN <val> <stmt> in EVALUATE */

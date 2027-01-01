@@ -2136,17 +2136,9 @@ bool aft_transpile_cobol_path_ex(const char *source, const char *source_path,
             cobol_emit_value(&emitter, d->value);
             aft_emit_text(&emitter, ", %d);\n", d->decimal_scale);
         } else if (strcmp(d->type, "char") == 0) {
-            if (d->parent) {
-                aft_emit_text(&emitter, "aft_cobol_move_alpha_view(");
-                cobol_emit_data_ref(&emitter, d);
-                aft_emit_text(&emitter, ", %d, ", d->storage_size);
-            } else {
-                aft_emit_text(&emitter, "snprintf(");
-                cobol_emit_data_ref(&emitter, d);
-                aft_emit_text(&emitter, ", sizeof(");
-                cobol_emit_data_ref(&emitter, d);
-                aft_emit_text(&emitter, "), \"%%s\", ");
-            }
+            aft_emit_text(&emitter, "aft_cobol_move_alpha_view(");
+            cobol_emit_data_ref(&emitter, d);
+            aft_emit_text(&emitter, ", %d, ", d->storage_size);
             cobol_emit_value(&emitter, d->value);
             aft_emit_text(&emitter, ");\n");
         } else if (d->parent) {
