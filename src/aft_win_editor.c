@@ -20,6 +20,21 @@ void reset_buffer(Buffer *buffer) {
     buffer->selection_col = -1;
 }
 
+void free_buffer(Buffer *buffer) {
+    if (!buffer->lines) return;
+    for (int i = 0; i < buffer->line_count; i++) free(buffer->lines[i]);
+    free(buffer->lines);
+    buffer->lines = NULL;
+    buffer->line_count = 0;
+    buffer->line_capacity = 0;
+}
+
+void free_history(History *history) {
+    for (int i = 0; i < history->count; i++) free_snapshot(&history->entries[i]);
+    history->count = 0;
+    history->position = 0;
+}
+
 bool reserve_lines(Buffer *buffer, int required) {
     if (required <= buffer->line_capacity) return true;
     int capacity = buffer->line_capacity > 0 ? buffer->line_capacity : INITIAL_LINE_CAPACITY;
@@ -236,6 +251,10 @@ void capture_buffer(const Buffer *buffer, BufferSnapshot *snapshot) {
 void restore_snapshot(Buffer *buffer, const BufferSnapshot *snapshot) {
     reset_buffer(buffer);
     if (snapshot->lines) {
+        for (int i = 0; i < buffer->line_count; i++) {
+            free(buffer->lines[i]);
+            buffer->lines[i] = NULL;
+        }
         buffer->line_count = 0;
         for (int i = 0; i < snapshot->line_count; i++)
             append_line(buffer, snapshot->lines[i] ? snapshot->lines[i] : "");

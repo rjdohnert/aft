@@ -90,7 +90,7 @@ int main(int argc, char **argv) {
             reset_buffer(&source);
             strcpy(source.filename, "untitled.pas");
             source.dirty = true;
-            target.line_count = 0;
+            free_buffer(&target);
             active_pane = 0;
             strcpy(status, "New file. Ctrl+S to save.");
             redraw = true;
@@ -295,7 +295,7 @@ int main(int argc, char **argv) {
                                 reset_buffer(&source);
                                 strcpy(source.filename, "untitled.pas");
                                 source.dirty = true;
-                                target.line_count = 0;
+                                free_buffer(&target);
                                 active_pane = 0;
                                 strcpy(status, "New file. Ctrl+S to save.");
                             }
@@ -322,6 +322,11 @@ int main(int argc, char **argv) {
                                 save_file(buffer, save_path);
                             break;
                         }
+                        case 4:
+                            if (save_changes_if_needed(&source) &&
+                                save_changes_if_needed(&target))
+                                running = false;
+                            break;
                         case 10:
                             undo_buffer(buffer);
                             break;
@@ -412,6 +417,8 @@ int main(int argc, char **argv) {
             case VK_LEFT:
                 if (menu_open) {
                     menu_index = (menu_index + 4) % 5;
+                    if (menu_item_index >= (menu_index == 0 ? 5 : 4))
+                        menu_item_index = 0;
                     redraw = true;
                     break;
                 }
@@ -421,6 +428,8 @@ int main(int argc, char **argv) {
             case VK_RIGHT:
                 if (menu_open) {
                     menu_index = (menu_index + 1) % 5;
+                    if (menu_item_index >= (menu_index == 0 ? 5 : 4))
+                        menu_item_index = 0;
                     redraw = true;
                     break;
                 }
@@ -434,7 +443,8 @@ int main(int argc, char **argv) {
                     break;
                 }
                 if (menu_open) {
-                    menu_item_index = (menu_item_index + 3) % 4;
+                    int item_count = menu_index == 0 ? 5 : 4;
+                    menu_item_index = (menu_item_index + item_count - 1) % item_count;
                     redraw = true;
                     break;
                 }
@@ -449,7 +459,8 @@ int main(int argc, char **argv) {
                     break;
                 }
                 if (menu_open) {
-                    menu_item_index = (menu_item_index + 1) % 4;
+                    int item_count = menu_index == 0 ? 5 : 4;
+                    menu_item_index = (menu_item_index + 1) % item_count;
                     redraw = true;
                     break;
                 }
@@ -473,5 +484,9 @@ int main(int argc, char **argv) {
     }
 
     restore_console();
+    free_history(&source_history);
+    free_history(&target_history);
+    free_buffer(&source);
+    free_buffer(&target);
     return 0;
 }

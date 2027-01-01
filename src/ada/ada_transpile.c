@@ -1948,6 +1948,9 @@ static bool ada_try_load_unit_file(AdaState *s, const char *path,
 
 static bool ada_try_load_unit(AdaState *s, const char *unit,
                               Emitter *decls, Emitter *procs) {
+    if (!unit || !unit[0] || strchr(unit, '/') || strchr(unit, '\\') ||
+        strstr(unit, ".."))
+        return false;
     char base[160]; size_t i = 0;
     for (; unit[i] && i + 1 < sizeof(base); i++)
         base[i] = unit[i] == '.' ? '-' : (char)tolower((unsigned char)unit[i]);

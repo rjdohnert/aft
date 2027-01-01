@@ -1,4 +1,5 @@
 #include "aft_linux_internal.h"
+#include "aft_platform.h"
 #include "aft_config.h"
 
 void put_output(const char *output) {
@@ -98,23 +99,21 @@ void transpile(void) {
 
 bool validate_target(void) {
     char path[1200];
-    char log[1200];
     config_path(path, sizeof(path), "validate-source");
-    config_path(log, sizeof(log), "validate-log");
     if (!save_file(&target, path, true)) return false;
-    char command[2800];
-    snprintf(command, sizeof(command),
-             "cc -fsyntax-only -x %s \"%s\" >\"%s\" 2>&1",
-             cpp_output ? "c++" : "c", path, log);
-    int result = system(command);
+    const char *argv[] = {
+        "cc", "-fsyntax-only", "-x", cpp_output ? "c++" : "c", path, NULL
+    };
+    char compiler_output[8192] = {0};
+    int result = aft_run_process(argv, compiler_output, sizeof(compiler_output));
     unlink(path);
     if (result != 0) {
-        FILE *file = fopen(log, "r");
         char line[600] = "compiler validation failed";
-        if (file) {
-            if (!fgets(line, sizeof(line), file))
-                strcpy(line, "compiler validation failed");
-            fclose(file);
+        if (compiler_output[0]) {
+            size_t len = strcspn(compiler_output, "\r\n");
+            if (len >= sizeof(line)) len = sizeof(line) - 1;
+            memcpy(line, compiler_output, len);
+            line[len] = '\0';
         }
         add_failure_diagnostic(line);
         show_diagnostics = true;
@@ -122,7 +121,6 @@ bool validate_target(void) {
         memset(&diagnostics, 0, sizeof(diagnostics));
         strcpy(status, "Validation passed.");
     }
-    unlink(log);
     return result == 0;
 }
 

@@ -111,6 +111,7 @@ bool validate_target(void) {
     }
 
     reset_buffer(&target);
+    free(target.lines[0]); target.lines[0] = NULL;
     target.line_count = 0;
     target.lang = output_lang;
     strcpy(target.filename, "validation-diagnostics.txt");
@@ -150,9 +151,10 @@ bool export_conversion_report(void) {
     int target_count = target.line_count;
     int source_count = source.line_count;
     bool validation = validate_target();
+    fprintf(report, "{\n  \"source\": \"");
+    aft_print_json_escaped(report, source.filename);
     fprintf(report,
-            "{\n"
-            "  \"source\": \"%s\",\n"
+            "\",\n"
             "  \"sourceLanguage\": \"%s\",\n"
             "  \"targetLanguage\": \"%s\",\n"
             "  \"sourceLines\": %d,\n"
@@ -164,7 +166,7 @@ bool export_conversion_report(void) {
             "  \"validationPassed\": %s,\n"
             "  \"manualReviewRequired\": %s\n"
             "}\n",
-            source.filename, language_name(source.lang),
+            language_name(source.lang),
             language_name(output_lang), source_count, target_count,
             last_meta.supported_statements,
             last_meta.approximate_statements,
@@ -179,6 +181,7 @@ bool export_conversion_report(void) {
 
 void load_pascal_sample(void) {
     reset_buffer(&source);
+    free(source.lines[0]); source.lines[0] = NULL;
     source.line_count = 0;
     source.lang = LANG_PASCAL;
     strcpy(source.filename, "sample.pas");
@@ -210,6 +213,10 @@ char *buffer_text(const Buffer *buffer) {
 }
 
 void target_from_text(const char *text) {
+    for (int i = 0; i < target.line_count; i++) {
+        free(target.lines[i]);
+        target.lines[i] = NULL;
+    }
     target.line_count = 0;
     char *copy = _strdup(text);
     if (!copy) return;
@@ -240,6 +247,7 @@ void transpile(void) {
         aft_collect_cobol_diagnostics(input, &diagnostics);
         free(input);
         reset_buffer(&target);
+        free(target.lines[0]); target.lines[0] = NULL;
         target.line_count = 0;
         target.lang = output_lang;
         strcpy(target.filename, output_lang == LANG_CPP ? "output.cpp" : "output.c");
@@ -276,6 +284,7 @@ void transpile(void) {
         aft_collect_fortran_diagnostics(input, &diagnostics);
         free(input);
         reset_buffer(&target);
+        free(target.lines[0]); target.lines[0] = NULL;
         target.line_count = 0;
         target.lang = output_lang;
         strcpy(target.filename, output_lang == LANG_CPP ? "output.cpp" : "output.c");
@@ -313,6 +322,7 @@ void transpile(void) {
         aft_collect_basic_diagnostics(input, &diagnostics);
         free(input);
         reset_buffer(&target);
+        free(target.lines[0]); target.lines[0] = NULL;
         target.line_count = 0;
         target.lang = output_lang;
         strcpy(target.filename, output_lang == LANG_CPP ? "output.cpp" : "output.c");
@@ -345,6 +355,7 @@ void transpile(void) {
         }
 
         reset_buffer(&target);
+        free(target.lines[0]); target.lines[0] = NULL;
         target.line_count = 0;
         target.lang = output_lang;
         strcpy(target.filename, output_lang == LANG_CPP ? "output.cpp" : "output.c");
@@ -372,6 +383,7 @@ void transpile(void) {
     }
 
     reset_buffer(&target);
+    free(target.lines[0]); target.lines[0] = NULL;
     target.line_count = 0;
     target.lang = output_lang;
     strcpy(target.filename, output_lang == LANG_CPP ? "output.cpp" : "output.c");

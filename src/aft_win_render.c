@@ -46,25 +46,30 @@ void init_console(void) {
 
 void restore_console(void) {
     CONSOLE_SCREEN_BUFFER_INFO current;
-    GetConsoleScreenBufferInfo(console_out, &current);
-    DWORD cells = (DWORD)current.dwSize.X * (DWORD)current.dwSize.Y;
     DWORD written = 0;
     COORD origin = {0, 0};
-    FillConsoleOutputCharacterA(
-        console_out, ' ', cells, origin, &written);
-    FillConsoleOutputAttribute(
-        console_out, original_console_info.wAttributes, cells, origin, &written);
+    if (GetConsoleScreenBufferInfo(console_out, &current)) {
+        DWORD cells = (DWORD)current.dwSize.X * (DWORD)current.dwSize.Y;
+        FillConsoleOutputCharacterA(
+            console_out, ' ', cells, origin, &written);
+        FillConsoleOutputAttribute(
+            console_out, original_console_info.wAttributes, cells, origin, &written);
+    }
 
     SMALL_RECT smallest = {0, 0, 1, 1};
     SetConsoleWindowInfo(console_out, TRUE, &smallest);
     SetConsoleScreenBufferSize(console_out, original_console_info.dwSize);
     SetConsoleWindowInfo(console_out, TRUE, &original_console_info.srWindow);
+
+    DWORD orig_cells = (DWORD)original_console_info.dwSize.X *
+                       (DWORD)original_console_info.dwSize.Y;
+    FillConsoleOutputCharacterA(
+        console_out, ' ', orig_cells, origin, &written);
+    FillConsoleOutputAttribute(
+        console_out, original_console_info.wAttributes, orig_cells, origin, &written);
+
     SetConsoleTextAttribute(console_out, original_console_info.wAttributes);
-    SetConsoleCursorPosition(
-        console_out, (COORD){
-            original_console_info.dwCursorPosition.X,
-            original_console_info.dwCursorPosition.Y
-        });
+    SetConsoleCursorPosition(console_out, origin);
     SetConsoleCursorInfo(console_out, &original_cursor_info);
     SetConsoleMode(console_in, original_input_mode);
     SetConsoleMode(console_out, original_output_mode);
@@ -429,23 +434,24 @@ void draw_ui(void) {
     }
 
     if (menu_open) {
-        const char *items[][4] = {
-            {"New  Ctrl+N", "Open  Ctrl+O", "Save  Ctrl+S", "Save As  Ctrl+Shift+S"},
-            {"Undo  Ctrl+Z", "Redo  Ctrl+Y", "Find  Ctrl+F", "Replace  Ctrl+H"},
-            {"Open Folder  Ctrl+P", "Previous  Ctrl+PgUp", "Next  Ctrl+PgDn", ""},
-            {"Transpile  F4", "C/C++  F5", "Validate  F6", "Report  F7"},
-            {"Help  F1", "About AFT", "", ""}
+        const char *items[][5] = {
+            {"New  Ctrl+N", "Open  Ctrl+O", "Save  Ctrl+S", "Save As  Ctrl+Shift+S", "Exit"},
+            {"Undo  Ctrl+Z", "Redo  Ctrl+Y", "Find  Ctrl+F", "Replace  Ctrl+H", ""},
+            {"Open Folder  Ctrl+P", "Previous  Ctrl+PgUp", "Next  Ctrl+PgDn", "", ""},
+            {"Transpile  F4", "C/C++  F5", "Validate  F6", "Report  F7", ""},
+            {"Help  F1", "About AFT", "", "", ""}
         };
+        int item_count = menu_index == 0 ? 5 : 4;
         int popup_x = 1;
         for (int i = 0; i < menu_index; i++)
             popup_x += (int)strlen(menus[i]) + 2;
         WORD border = BACKGROUND_INTENSITY | FOREGROUND_BLUE |
                       FOREGROUND_GREEN | FOREGROUND_RED;
-        for (int y = 2; y <= 7; y++) {
+        for (int y = 2; y <= 3 + item_count; y++) {
             for (int x = 0; x < 26 && popup_x + x < screen_width; x++)
                 put_char(popup_x + x, y, ' ', border);
         }
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < item_count; i++) {
             WORD popup_style = menu_item_index == i
                 ? BACKGROUND_BLUE | FOREGROUND_RED | FOREGROUND_GREEN |
                   FOREGROUND_BLUE | FOREGROUND_INTENSITY

@@ -83,6 +83,8 @@ const char *language_name(LangType lang);
 LangType language_from_filename(const char *path);
 Buffer *active_buffer(void);
 void reset_buffer(Buffer *buffer);
+void free_buffer(Buffer *buffer);
+void free_history(History *history);
 bool reserve_lines(Buffer *buffer, int required);
 bool reserve_text(char **line, size_t required);
 bool set_line(Buffer *buffer, int row, const char *text);

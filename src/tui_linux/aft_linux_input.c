@@ -368,8 +368,10 @@ void handle_normal_key(int key) {
 void handle_menu_key(int key) {
     if (key == KEY_RIGHT || key == KEY_LEFT) {
         menu_column = (menu_column + (key == KEY_RIGHT ? 1 : 4)) % 5;
+        if (menu_item >= (menu_column == 0 ? 5 : 4)) menu_item = 0;
     } else if (key == KEY_UP || key == KEY_DOWN) {
-        menu_item = (menu_item + (key == KEY_DOWN ? 1 : 3)) % 4;
+        int item_count = menu_column == 0 ? 5 : 4;
+        menu_item = (menu_item + (key == KEY_DOWN ? 1 : item_count - 1)) % item_count;
     } else if (key == '\n' || key == '\r') {
         menu = false;
         int action = menu_column * 10 + menu_item;
@@ -377,6 +379,7 @@ void handle_menu_key(int key) {
         else if (action == 1) handle_normal_key(15);
         else if (action == 2) handle_normal_key(19);
         else if (action == 3) handle_normal_key(16);
+        else if (action == 4) running = false;
         else if (action == 10) handle_normal_key(26);
         else if (action == 11) handle_normal_key(25);
         else if (action == 12) handle_normal_key(6);

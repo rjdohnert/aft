@@ -242,15 +242,16 @@ void draw(void) {
     printf("\033[%d;1H\033[47;30m%-*.*s\033[0m", height, width, width, bar);
 
     if (menu) {
-        const char *items[][4] = {
-            {"New", "Open", "Save", "Project"},
-            {"Undo", "Redo", "Find", "Replace"},
-            {"Transpile", "C/C++", "Validate", "Report"},
-            {"Diagnostics", "Map source", "Previous file", "Next file"},
-            {"Help", "About", "", ""}
+        const char *items[][5] = {
+            {"New", "Open", "Save", "Project", "Exit"},
+            {"Undo", "Redo", "Find", "Replace", ""},
+            {"Transpile", "C/C++", "Validate", "Report", ""},
+            {"Diagnostics", "Map source", "Previous file", "Next file", ""},
+            {"Help", "About", "", "", ""}
         };
+        int item_count = menu_column == 0 ? 5 : 4;
         int x = 1 + menu_column * 16;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < item_count; i++)
             printf("\033[%d;%dH%s %-14.14s\033[0m", 3 + i, x,
                    menu_item == i ? "\033[44;1;37m" : "\033[47;30m",
                    items[menu_column][i]);

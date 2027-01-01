@@ -134,10 +134,11 @@ bool append_line(Buffer *buffer, const char *text) {
 bool insert_line(Buffer *buffer, int row, const char *text) {
     if (row < 0 || row > buffer->count ||
         !reserve_lines(buffer, buffer->count + 1)) return false;
+    char *copy = strdup(text);
+    if (!copy) return false;
     memmove(&buffer->lines[row + 1], &buffer->lines[row],
             (size_t)(buffer->count - row) * sizeof(char *));
-    buffer->lines[row] = strdup(text);
-    if (!buffer->lines[row]) return false;
+    buffer->lines[row] = copy;
     buffer->count++;
     return true;
 }
@@ -153,8 +154,8 @@ void restore_terminal(void) {
     save_recovery();
     save_session();
     tcsetattr(STDIN_FILENO, TCSANOW, &saved_terminal);
-    printf("\033[?1000l\033[?1006l\033[?2004l\033[?25h\033[0m"
-           "\033[2J\033[H");
+    printf("\033[?1000l\033[?1006l\033[?2004l\033[0m\033[2J\033[H"
+           "\033[?1049l\033[0m\033[2J\033[3J\033[H\033[?25h");
     fflush(stdout);
 }
 

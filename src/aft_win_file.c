@@ -48,6 +48,7 @@ bool load_file(const char *path, Buffer *buffer) {
     }
 
     reset_buffer(buffer);
+    free(buffer->lines[0]); buffer->lines[0] = NULL;
     buffer->line_count = 0;
     char *line;
     while ((line = read_dynamic_line(file)) != NULL) {
@@ -57,6 +58,7 @@ bool load_file(const char *path, Buffer *buffer) {
     fclose(file);
     if (buffer->line_count == 0) append_line(buffer, "");
     strncpy(buffer->filename, path, MAX_PATH - 1);
+    buffer->filename[MAX_PATH - 1] = '\0';
     buffer->lang = language_from_filename(path);
     buffer->dirty = false;
     snprintf(status, sizeof(status), "Opened %d lines from %s",
@@ -66,7 +68,11 @@ bool load_file(const char *path, Buffer *buffer) {
 
 bool save_file(Buffer *buffer, const char *path) {
     char temp_path[MAX_PATH];
-    snprintf(temp_path, sizeof(temp_path), "%s.aft-tmp", path);
+    int temp_len = snprintf(temp_path, sizeof(temp_path), "%s.aft-tmp", path);
+    if (temp_len < 0 || (size_t)temp_len >= sizeof(temp_path)) {
+        snprintf(status, sizeof(status), "Path too long to save: %s", path);
+        return false;
+    }
     FILE *file = fopen(temp_path, "w");
     if (!file) {
         snprintf(status, sizeof(status), "Cannot save: %s", path);
@@ -82,6 +88,7 @@ bool save_file(Buffer *buffer, const char *path) {
         return false;
     }
     strncpy(buffer->filename, path, MAX_PATH - 1);
+    buffer->filename[MAX_PATH - 1] = '\0';
     buffer->lang = language_from_filename(path);
     buffer->dirty = false;
     snprintf(status, sizeof(status), "Saved %d lines to %s",
