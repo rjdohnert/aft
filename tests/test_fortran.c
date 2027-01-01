@@ -383,8 +383,8 @@ int main(void) {
     {
         const char *ftn_log_arr =
             "      PROGRAM LOGARR\n"
-            "      INTEGER L(4)\n"
-            "      DATA L /1, 0, 1, 1/\n"
+            "      LOGICAL L(4)\n"
+            "      DATA L /.TRUE., .FALSE., .TRUE., .TRUE./\n"
             "      PRINT *, COUNT(L), ANY(L), ALL(L)\n"
             "      END\n";
         failures += compile_and_run("ftn_log_arr_c", LANG_FTN, ftn_log_arr, false, "310");

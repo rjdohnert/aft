@@ -85,7 +85,7 @@ void pas_add_symbol(PascalSymbols *s, const char *name,
     if (s->count >= 256) return;
     PascalSymbol *v = &s->items[s->count++];
     memset(v, 0, sizeof(*v));
-    snprintf(v->name, sizeof(v->name), "%s", name);
+    aft_str_copy(v->name, sizeof(v->name), name);
     v->node = node; v->type = type; v->scope = scope;
     v->kind = pas_type_kind(s, type);
     if (v->kind == PT_ARRAY || v->kind == PT_OPEN_ARRAY) {

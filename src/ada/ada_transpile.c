@@ -2003,8 +2003,15 @@ bool aft_transpile_ada_ex(const char *source, bool cpp_output,
         char unit[128] = {0};
         for (;;) {
             if (s.tok.kind == ADA_WORD) {
-                if (unit[0]) strncat(unit, ".", sizeof(unit) - strlen(unit) - 1);
-                strncat(unit, s.tok.text, sizeof(unit) - strlen(unit) - 1);
+                size_t used = strlen(unit);
+                size_t token_length = strlen(s.tok.text);
+                size_t separator_length = unit[0] ? 1 : 0;
+                if (used + separator_length + token_length >= sizeof(unit)) {
+                    ada_fail(&s, "Ada unit name is too long");
+                    break;
+                }
+                if (separator_length) unit[used++] = '.';
+                memcpy(unit + used, s.tok.text, token_length + 1);
                 ada_next(&s);
             }
             if (s.tok.kind == ADA_DOT) ada_next(&s);

@@ -20,11 +20,10 @@ bool cobol_preprocessor_skip[64];
 
 CobolNode *cobol_node(CobolKind kind, int line) {
     CobolNode *node = calloc(1, sizeof(*node));
-    if (node) {
-        node->kind = kind;
-        node->line = line;
-        node->column = cobol_parse_column;
-    }
+    if (!node) abort();
+    node->kind = kind;
+    node->line = line;
+    node->column = cobol_parse_column;
     return node;
 }
 

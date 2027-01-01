@@ -10,8 +10,13 @@ execute_process(COMMAND "${AFT_CLI}" translate "${SOURCE}" --target c
 if(NOT aft_translate EQUAL 0)
     message(FATAL_ERROR "AFT translation failed for gfortran fixture")
 endif()
-execute_process(COMMAND "${CC}" "${aft_source}" -o "${aft_exe}" -lm
-    RESULT_VARIABLE aft_build)
+if(WIN32)
+    execute_process(COMMAND "${CC}" "${aft_source}" -o "${aft_exe}"
+        RESULT_VARIABLE aft_build)
+else()
+    execute_process(COMMAND "${CC}" "${aft_source}" -o "${aft_exe}" -lm
+        RESULT_VARIABLE aft_build)
+endif()
 execute_process(COMMAND "${GFORTRAN}" -o "${gf_exe}" "${SOURCE}"
     RESULT_VARIABLE gf_build)
 if(NOT aft_build EQUAL 0 OR NOT gf_build EQUAL 0)

@@ -126,6 +126,15 @@ add_test(NAME fuzz-smoke COMMAND aft-fuzz-parsers)
 set_tests_properties(fuzz-smoke PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 
+if(WIN32)
+    find_program(AFT_DIFFERENTIAL_C_COMPILER NAMES clang)
+    if(NOT AFT_DIFFERENTIAL_C_COMPILER)
+        message(FATAL_ERROR "clang is required for differential tests on Windows")
+    endif()
+else()
+    set(AFT_DIFFERENTIAL_C_COMPILER "${CMAKE_C_COMPILER}")
+endif()
+
 find_program(AFT_GNUCOBOL cobc)
 if(AFT_GNUCOBOL)
     foreach(fixture gnucobol_decimal gnucobol_loops_strings)
@@ -134,7 +143,7 @@ if(AFT_GNUCOBOL)
                 -DAFT_CLI=$<TARGET_FILE:aft-cli>
                 -DCOBC=${AFT_GNUCOBOL}
                 -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/${fixture}.cob
-                -DCC=${CMAKE_CXX_COMPILER}
+                -DCC=${AFT_DIFFERENTIAL_C_COMPILER}
                 -DWORK=${CMAKE_CURRENT_BINARY_DIR}/${fixture}-differential
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/gnucobol_diff.cmake)
     endforeach()
@@ -148,7 +157,7 @@ if(AFT_FREEPASCAL)
                 -DAFT_CLI=$<TARGET_FILE:aft-cli>
                 -DFPC=${AFT_FREEPASCAL}
                 -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/${fixture}.pas
-                -DCC=${CMAKE_C_COMPILER}
+                -DCC=${AFT_DIFFERENTIAL_C_COMPILER}
                 -DWORK=${CMAKE_CURRENT_BINARY_DIR}/${fixture}-differential
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/freepascal_diff.cmake)
     endforeach()
@@ -176,7 +185,7 @@ if(AFT_GFORTRAN)
                 -DAFT_CLI=$<TARGET_FILE:aft-cli>
                 -DGFORTRAN=${AFT_GFORTRAN}
                 -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/${fixture}.f90
-                -DCC=${CMAKE_C_COMPILER}
+                -DCC=${AFT_DIFFERENTIAL_C_COMPILER}
                 -DWORK=${CMAKE_CURRENT_BINARY_DIR}/${fixture}-differential
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/gfortran_diff.cmake)
     endforeach()

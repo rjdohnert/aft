@@ -79,7 +79,10 @@ int compile_and_run(const char *name, TestLang lang, const char *source,
 
 #ifdef _WIN32
     snprintf(cmd, sizeof(cmd), "%s \"%s\" -o \"%s\"",
-             cpp_output ? "clang++" : "clang", src_path, exe_path);
+             cpp_output
+                 ? "clang++ -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"
+                 : "clang",
+             src_path, exe_path);
 #else
     snprintf(cmd, sizeof(cmd), "%s -x %s \"%s\" -o \"%s\" -lm",
              cpp_output ? "c++" : "cc", cpp_output ? "c++" : "c",
@@ -179,7 +182,10 @@ int compile_and_expect_failure(const char *name, bool cpp_output,
     snprintf(exe_path, sizeof(exe_path), "%s.exe", name);
     snprintf(err_path, sizeof(err_path), "%s.err", name);
     snprintf(cmd, sizeof(cmd), "%s \"%s\" -o \"%s\"",
-             cpp_output ? "clang++" : "clang", src_path, exe_path);
+             cpp_output
+                 ? "clang++ -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"
+                 : "clang",
+             src_path, exe_path);
 #else
     snprintf(src_path, sizeof(src_path), "bin/%s.%s", name, cpp_output ? "cpp" : "c");
     snprintf(exe_path, sizeof(exe_path), "bin/%s.out", name);

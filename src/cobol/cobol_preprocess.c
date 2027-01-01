@@ -44,74 +44,78 @@ char *cobol_copybook_path(const char *base_dir, const char *name) {
     static const char *suffixes[] = {"", ".cpy", ".CPY", ".cbl", ".COB"};
     static const char *copies[] = {"", "copy", "copybooks"};
     char path[2048];
+#ifdef _WIN32
+    const char separator = '\\';
+#else
+    const char separator = '/';
+#endif
+    bool path_ok = true;
+    size_t path_length = 0;
+#define APPEND_COPY_PATH(part)                                                \
+    do {                                                                      \
+        const char *append_part_ = (part);                                    \
+        size_t append_length_ = strlen(append_part_);                         \
+        if (append_length_ >= sizeof(path) - path_length) {                   \
+            path_ok = false;                                                   \
+        } else {                                                              \
+            memcpy(path + path_length, append_part_, append_length_ + 1);      \
+            path_length += append_length_;                                      \
+        }                                                                     \
+    } while (0)
     for (size_t path_index = 0;
          path_index < (size_t)cobol_copy_path_count + 1; path_index++) {
         const char *configured = path_index < (size_t)cobol_copy_path_count
                                      ? cobol_copy_paths[path_index] : NULL;
     for (size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++) {
         for (size_t j = 0; j < sizeof(suffixes) / sizeof(suffixes[0]); j++) {
+            path[0] = '\0';
+            path_length = 0;
+            path_ok = true;
             if (configured && configured[0]) {
                 if (configured[0] == '/' || configured[0] == '\\' ||
-                    (configured[1] == ':'))
-                    snprintf(path, sizeof(path), "%s%c%s", configured,
-#ifdef _WIN32
-                             '\\',
-#else
-                             '/',
-#endif
-                             name);
-                else if (cobol_copy_config_root[0])
-                    snprintf(path, sizeof(path), "%.850s%c%.850s%c%s",
-                             cobol_copy_config_root,
-#ifdef _WIN32
-                             '\\', configured, '\\',
-#else
-                             '/', configured, '/',
-#endif
-                             name);
-                else if (base_dir && base_dir[0])
-                    snprintf(path, sizeof(path), "%s%c%s%c%s", base_dir,
-#ifdef _WIN32
-                             '\\', configured, '\\',
-#else
-                             '/', configured, '/',
-#endif
-                             name);
-                else snprintf(path, sizeof(path), "%s%c%s", configured,
-#ifdef _WIN32
-                              '\\',
-#else
-                              '/',
-#endif
-                              name);
-            } else if (base_dir && base_dir[0])
-                snprintf(path, sizeof(path), "%s%s%s%s%s",
-                         base_dir,
-#ifdef _WIN32
-                         "\\",
-#else
-                         "/",
-#endif
-                         copies[i][0] ? copies[i] : "",
-                         copies[i][0] ?
-#ifdef _WIN32
-                         "\\" :
-#else
-                         "/" :
-#endif
-                         "",
-                         name);
-            else if (copies[i][0])
-                snprintf(path, sizeof(path), "%s%c%s", copies[i],
-#ifdef _WIN32
-                         '\\',
-#else
-                         '/',
-#endif
-                         name);
-            else
-                snprintf(path, sizeof(path), "%s", name);
-            strncat(path, suffixes[j], sizeof(path) - strlen(path) - 1);
+                    (configured[1] == ':')) {
+                    APPEND_COPY_PATH(configured);
+                } else if (cobol_copy_config_root[0]) {
+                    APPEND_COPY_PATH(cobol_copy_config_root);
+                    if (path_ok && path_length + 1 < sizeof(path)) {
+                        path[path_length] = separator;
+                        path[++path_length] = '\0';
+                    } else path_ok = false;
+                    APPEND_COPY_PATH(configured);
+                } else if (base_dir && base_dir[0]) {
+                    APPEND_COPY_PATH(base_dir);
+                    if (path_ok && path_length + 1 < sizeof(path)) {
+                        path[path_length] = separator;
+                        path[++path_length] = '\0';
+                    } else path_ok = false;
+                    APPEND_COPY_PATH(configured);
+                } else {
+                    APPEND_COPY_PATH(configured);
+                }
+                if (path_ok && path_length + 1 < sizeof(path)) {
+                    path[path_length] = separator;
+                    path[++path_length] = '\0';
+                } else path_ok = false;
+                APPEND_COPY_PATH(name);
+            } else {
+                if (base_dir && base_dir[0]) {
+                    APPEND_COPY_PATH(base_dir);
+                    if (path_ok && path_length + 1 < sizeof(path)) {
+                        path[path_length] = separator;
+                        path[++path_length] = '\0';
+                    } else path_ok = false;
+                }
+                if (copies[i][0]) {
+                    APPEND_COPY_PATH(copies[i]);
+                    if (path_ok && path_length + 1 < sizeof(path)) {
+                        path[path_length] = separator;
+                        path[++path_length] = '\0';
+                    } else path_ok = false;
+                }
+                APPEND_COPY_PATH(name);
+            }
+            APPEND_COPY_PATH(suffixes[j]);
+            if (!path_ok) continue;
             FILE *file = fopen(path, "rb");
             if (file) {
                 fclose(file);
@@ -120,6 +124,7 @@ char *cobol_copybook_path(const char *base_dir, const char *name) {
         }
     }
     }
+#undef APPEND_COPY_PATH
     return NULL;
 }
 

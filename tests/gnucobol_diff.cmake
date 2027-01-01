@@ -3,10 +3,10 @@ if(NOT EXISTS "${AFT_CLI}" OR NOT EXISTS "${COBC}" OR NOT EXISTS "${SOURCE}")
 endif()
 file(MAKE_DIRECTORY "${WORK}")
 set(work "${WORK}")
-set(aft_source "${work}/gnucobol-aft.cpp")
+set(aft_source "${work}/gnucobol-aft.c")
 set(aft_exe "${work}/gnucobol-aft-diff")
 set(gnu_exe "${work}/gnucobol-native-diff")
-execute_process(COMMAND "${AFT_CLI}" translate "${SOURCE}" --target cpp --output "${aft_source}"
+execute_process(COMMAND "${AFT_CLI}" translate "${SOURCE}" --target c --output "${aft_source}"
     RESULT_VARIABLE aft_translate)
 if(NOT aft_translate EQUAL 0)
     message(FATAL_ERROR "AFT translation failed for GnuCOBOL fixture")
