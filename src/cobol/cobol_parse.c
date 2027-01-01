@@ -1057,6 +1057,10 @@ bool cobol_parse_line(char *line, int number, int column, CobolNode **head,
         }
     } else if (_strnicmp(text, "ACCEPT ", 7) == 0) {
         node = cobol_node(CB_ACCEPT, number);
+        if (!node) {
+            aft_format_error(diagnostic, diagnostic_size, number, "out of memory");
+            return false;
+        }
         strncpy(node->name, aft_trim(text + 7), sizeof(node->name) - 1);
         const char *from = cobol_find_word(node->name, "FROM");
         if (from) {

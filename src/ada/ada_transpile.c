@@ -2001,7 +2001,8 @@ bool aft_transpile_ada_ex(const char *source, bool cpp_output,
         for (;;) {
             if (s.tok.kind == ADA_WORD) {
                 if (unit[0]) strncat(unit, ".", sizeof(unit) - strlen(unit) - 1);
-                strncat(unit, s.tok.text, sizeof(unit) - strlen(unit) - 1);
+                size_t length = strlen(unit);
+                aft_str_copy(unit + length, sizeof(unit) - length, s.tok.text);
                 ada_next(&s);
             }
             if (s.tok.kind == ADA_DOT) ada_next(&s);
