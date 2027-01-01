@@ -169,7 +169,8 @@ int expect_pascal_error(const char *name, const char *source,
 int compile_and_expect_failure(const char *name, bool cpp_output,
                                const char *source,
                                const char *expected_stderr) {
-    static char output[131072], diagnostic[512], cmd[1024], actual[1024] = {0};
+    static char output[131072], diagnostic[512], cmd[1024];
+    char actual[1024] = {0};
     AftTranslationMetadata meta;
     if (!aft_transpile_pascal_ex(source, cpp_output, output, sizeof(output),
                                  diagnostic, sizeof(diagnostic), &meta)) {
@@ -208,7 +209,8 @@ int compile_and_expect_failure(const char *name, bool cpp_output,
         int run = system(cmd);
         FILE *err = fopen(err_path, "r");
         if (err) {
-            fread(actual, 1, sizeof(actual) - 1, err);
+            size_t n = fread(actual, 1, sizeof(actual) - 1, err);
+            actual[n] = '\0';
             fclose(err);
         }
         if (run == 0 || !strstr(actual, expected_stderr)) {
