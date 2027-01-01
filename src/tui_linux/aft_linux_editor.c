@@ -174,6 +174,7 @@ void init_terminal(void) {
     tcsetattr(STDIN_FILENO, TCSANOW, &raw);
     signal(SIGINT, signal_exit);
     signal(SIGTERM, signal_exit);
+    setvbuf(stdout, NULL, _IOFBF, 65536);
     printf("\033[?1049h\033[?1000h\033[?1006h\033[?2004h"
            "\033[2J\033[H\033[?25l");
     fflush(stdout);

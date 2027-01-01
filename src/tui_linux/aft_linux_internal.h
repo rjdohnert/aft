@@ -130,7 +130,7 @@ void jump_target_map(void);
 int keycode(void);
 void draw(void);
 void ensure_cursor(Buffer *buffer);
-void handle_mouse(void);
+bool handle_mouse(void);
 void new_file(void);
 void replace_all(Buffer *buffer, const char *query, const char *replacement);
 void autosave_if_needed(void);

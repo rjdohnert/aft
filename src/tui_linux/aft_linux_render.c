@@ -161,11 +161,28 @@ void draw_help(void) {
 
 void draw(void) {
     terminal_size();
-    printf("\033[H");
+    printf("\033[?2026h\033[?25l\033[H");
     printf("\033[44;1;37m%-*.*s\033[0m\n", width, width,
            " AFT - Automated Format Translator | Linux TUI");
-    printf("\033[100;1;37m%-*.*s\033[0m\n", width, width,
-           " File  Edit  Project  Build  Help  | F10 Menu  | mouse/OSC52");
+    {
+        static const char *const titles[5] = {"File", "Edit", "Project", "Build", "Help"};
+        int used = 1;
+        printf("\033[100;1;37m ");
+        for (int i = 0; i < 5; i++) {
+            if (menu && menu_column == i)
+                printf("\033[44;1;37m%s\033[100;1;37m  ", titles[i]);
+            else
+                printf("%s  ", titles[i]);
+            used += (int)strlen(titles[i]) + 2;
+        }
+        const char *hint = "| F10 Menu  | mouse/OSC52";
+        int hint_len = (int)strlen(hint);
+        if (used + hint_len < width) {
+            printf("%s%*s\033[0m\n", hint, width - used - hint_len, "");
+        } else {
+            printf("%*s\033[0m\n", width > used ? width - used : 0, "");
+        }
+    }
     int tabs_width = 0;
     for (int i = 0; i < recent_count && i < 5; i++) {
         const char *name = strrchr(recent_files[i], '/');
@@ -249,8 +266,10 @@ void draw(void) {
             {"Diagnostics", "Map source", "Previous file", "Next file", ""},
             {"Help", "About", "", "", ""}
         };
+        static const int menu_x[5] = {2, 8, 14, 23, 30};
         int item_count = menu_column == 0 ? 5 : 4;
-        int x = 1 + menu_column * 16;
+        int x = menu_x[menu_column];
+        if (x + 15 > width && width > 15) x = width - 15;
         for (int i = 0; i < item_count; i++)
             printf("\033[%d;%dH%s %-14.14s\033[0m", 3 + i, x,
                    menu_item == i ? "\033[44;1;37m" : "\033[47;30m",
@@ -268,6 +287,7 @@ void draw(void) {
     } else {
         printf("\033[?25l");
     }
+    printf("\033[?2026l");
     fflush(stdout);
 }
 

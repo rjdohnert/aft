@@ -25,20 +25,35 @@ int keycode(void) {
         if (code == 'D') return KEY_LEFT;
         if (code == 'H') return KEY_HOME;
         if (code == 'F') return KEY_END;
+        if (code == 'M') {
+            /* Legacy X10 mouse event: ESC [ M <btn> <x> <y> */
+            int cb = getchar();
+            int cx = getchar();
+            int cy = getchar();
+            if (cb == EOF || cx == EOF || cy == EOF) return 0;
+            int b = cb - 32;
+            mouse_event.button = b;
+            mouse_event.x = cx - 32;
+            mouse_event.y = cy - 32;
+            mouse_event.release = (b & 3) == 3;
+            return KEY_MOUSE;
+        }
         if (code == '<') {
             int values[3] = {0, 0, 0};
             int value = 0;
-            int marker = code;
-            for (;;) {
+            int marker = getchar();
+            while (marker != EOF) {
                 if (isdigit(marker)) {
-                    values[value] = values[value] * 10 + marker - '0';
+                    if (value < 3)
+                        values[value] = values[value] * 10 + marker - '0';
                 } else if (marker == ';') {
-                    if (++value >= 3) break;
+                    value++;
                 } else {
                     break;
                 }
                 marker = getchar();
             }
+            if (marker != 'M' && marker != 'm') return 0;
             mouse_event.button = values[0];
             mouse_event.x = values[1];
             mouse_event.y = values[2];
@@ -101,6 +116,7 @@ int keycode(void) {
             if (final == (('D' | 0x100))) return 1502;
             if (final == (('A' | 0x100))) return 1503;
             if (final == (('B' | 0x100))) return 1504;
+            if (parameter == 13 && final == '~') return KEY_F3;
             if (parameter == 15 && final == '~') return KEY_F5;
             if (parameter == 17 && final == '~') return KEY_F6;
             if (parameter == 18 && final == '~') return KEY_F7;
@@ -150,21 +166,43 @@ void select_from_mouse(Buffer *buffer, int row, int col, bool extend) {
     if (!extend) aft_editor_start_selection(&buffer->editor);
 }
 
-void handle_mouse(void) {
+bool handle_mouse(void) {
     if (mouse_event.release) {
+        bool was_resizing = resizing_divider;
         resizing_divider = false;
-        return;
+        return was_resizing;
     }
+    /* Ignore hover motion without button held */
+    if ((mouse_event.button & 32) && (mouse_event.button & 3) == 3)
+        return false;
     int split = width * divider / 100;
+    if (split < 25) split = 25;
+    if (split > width - 25) split = width - 25;
+
+    /* Scroll wheel (buttons 64 = up, 65 = down) */
+    if (mouse_event.button == 64 || mouse_event.button == 65) {
+        Buffer *sb = mouse_event.x >= split ? &target : &source;
+        int delta = mouse_event.button == 64 ? -3 : 3;
+        int next = sb->editor.scroll + delta;
+        int max_scroll = sb->count > 1 ? sb->count - 1 : 0;
+        if (next < 0) next = 0;
+        if (next > max_scroll) next = max_scroll;
+        if (next == sb->editor.scroll) return false;
+        sb->editor.scroll = next;
+        return true;
+    }
+
     if (resizing_divider || (mouse_event.button == 0 &&
                               abs(mouse_event.x - split) <= 1 &&
                               mouse_event.y >= 4)) {
         resizing_divider = true;
-        divider = mouse_event.x * 100 / width;
-        if (divider < 25) divider = 25;
-        if (divider > 75) divider = 75;
+        int new_div = mouse_event.x * 100 / (width > 0 ? width : 1);
+        if (new_div < 25) new_div = 25;
+        if (new_div > 75) new_div = 75;
+        if (new_div == divider) return false;
+        divider = new_div;
         save_config();
-        return;
+        return true;
     }
     if (mouse_event.y == 3 && mouse_event.x > 0) {
         int at = mouse_event.x;
@@ -176,18 +214,26 @@ void handle_mouse(void) {
             if (at >= start && at <= end) {
                 load_file(recent_files[i], &source, false);
                 transpile();
-                return;
+                return true;
             }
             start = end;
         }
     }
-    if (mouse_event.y < 5) return;
+    /* Clicking pane header row (y == 4) switches Source / Target */
+    if (mouse_event.y == 4) {
+        int target_pane = mouse_event.x >= split ? 1 : 0;
+        if (active == target_pane) return false;
+        active = target_pane;
+        return true;
+    }
+    if (mouse_event.y < 5) return false;
     active = mouse_event.x >= split ? 1 : 0;
     Buffer *buffer = active == 0 ? &source : &target;
     int row = buffer->editor.scroll + mouse_event.y - 5;
     int visual_col = mouse_event.x - (active == 0 ? 5 : split + 5) +
                      buffer->editor.horizontal_scroll;
     select_from_mouse(buffer, row, visual_col, mouse_event.button == 32);
+    return true;
 }
 
 
@@ -195,6 +241,7 @@ void handle_normal_key(int key) {
     Buffer *buffer = active == 0 ? &source : &target;
     switch (key) {
         case KEY_F3:
+        case 23: /* Ctrl+W: switch Source/Target pane */
             active = !active;
             break;
         case KEY_F4:
@@ -415,11 +462,13 @@ int main(int argc, char **argv) {
     if (argc > 1 && load_file(argv[1], &source, false)) source.dirty = false;
     transpile();
 
+    bool needs_draw = true;
     while (running) {
-        draw();
+        if (needs_draw) draw();
+        needs_draw = true;
         int key = keycode();
         if (key == KEY_MOUSE) {
-            handle_mouse();
+            needs_draw = handle_mouse();
         } else if (key == 27) {
             if (help) help = false;
             else if (show_about) show_about = false;
