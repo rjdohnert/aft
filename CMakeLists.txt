@@ -170,13 +170,15 @@ endif()
 
 find_program(AFT_GFORTRAN gfortran)
 if(AFT_GFORTRAN)
+    set(AFT_GFORTRAN_CC "${CMAKE_C_COMPILER}" CACHE STRING
+        "C compiler for gfortran differential tests")
     foreach(fixture gfortran_milestone gfortran_arrays)
         add_test(NAME fortran-${fixture}-differential
             COMMAND ${CMAKE_COMMAND}
                 -DAFT_CLI=$<TARGET_FILE:aft-cli>
                 -DGFORTRAN=${AFT_GFORTRAN}
                 -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/${fixture}.f90
-                -DCC=${CMAKE_C_COMPILER}
+                -DCC=${AFT_GFORTRAN_CC}
                 -DWORK=${CMAKE_CURRENT_BINARY_DIR}/${fixture}-differential
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/gfortran_diff.cmake)
     endforeach()

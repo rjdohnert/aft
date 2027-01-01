@@ -34,10 +34,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -A x64
+        run: cmake -S . -B build -A x64 -DAFT_GFORTRAN_CC=gcc
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test
+        env:
+          AFT_TEST_CXX: g++
         run: ctest --test-dir build -C Release --output-on-failure
 
   wsl:

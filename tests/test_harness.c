@@ -78,8 +78,10 @@ int compile_and_run(const char *name, TestLang lang, const char *source,
     fclose(f);
 
 #ifdef _WIN32
+    const char *cxx = getenv("AFT_TEST_CXX");
     snprintf(cmd, sizeof(cmd), "%s \"%s\" -o \"%s\"",
-             cpp_output ? "clang++" : "clang", src_path, exe_path);
+             cpp_output ? (cxx && *cxx ? cxx : "clang++") : "clang",
+             src_path, exe_path);
 #else
     snprintf(cmd, sizeof(cmd), "%s -x %s \"%s\" -o \"%s\" -lm",
              cpp_output ? "c++" : "cc", cpp_output ? "c++" : "c",
@@ -178,8 +180,10 @@ int compile_and_expect_failure(const char *name, bool cpp_output,
     snprintf(src_path, sizeof(src_path), "%s.%s", name, cpp_output ? "cpp" : "c");
     snprintf(exe_path, sizeof(exe_path), "%s.exe", name);
     snprintf(err_path, sizeof(err_path), "%s.err", name);
+    const char *cxx = getenv("AFT_TEST_CXX");
     snprintf(cmd, sizeof(cmd), "%s \"%s\" -o \"%s\"",
-             cpp_output ? "clang++" : "clang", src_path, exe_path);
+             cpp_output ? (cxx && *cxx ? cxx : "clang++") : "clang",
+             src_path, exe_path);
 #else
     snprintf(src_path, sizeof(src_path), "bin/%s.%s", name, cpp_output ? "cpp" : "c");
     snprintf(exe_path, sizeof(exe_path), "bin/%s.out", name);
