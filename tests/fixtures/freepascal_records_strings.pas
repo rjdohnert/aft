@@ -26,5 +26,5 @@ begin
   Val('99', n, code);
   Delete(s, 1, 1);
   Insert('7', s, 1);
-  writeln(o.x, ' ', o.b.y, ' ', o.iv, ' ', Low(Color), ' ', High(Color), ' ', Ord(c), ' ', s, ' ', n, ' ', code);
+  writeln(o.x, ' ', o.b.y, ' ', o.iv, ' ', Ord(Low(Color)), ' ', Ord(High(Color)), ' ', Ord(c), ' ', s, ' ', n, ' ', code);
 end.

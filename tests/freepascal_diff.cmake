@@ -14,7 +14,7 @@ endif()
 execute_process(COMMAND "${CC}" "${aft_source}" -o "${aft_exe}"
     WORKING_DIRECTORY "${WORK}"
     RESULT_VARIABLE aft_build)
-execute_process(COMMAND "${FPC}" "-ofreepascal-native-diff" "${SOURCE}"
+execute_process(COMMAND "${FPC}" "-o${fpc_exe}" "${SOURCE}"
     WORKING_DIRECTORY "${WORK}"
     RESULT_VARIABLE fpc_build)
 if(NOT aft_build EQUAL 0 OR NOT fpc_build EQUAL 0)

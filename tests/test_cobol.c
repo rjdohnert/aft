@@ -15,8 +15,8 @@ int main(void) {
         "  STOP RUN.\n"
         "STEP-ADD.\n"
         "  ADD 5 TO TOTAL.\n";
-    failures += compile_and_run("e2e_cbl_c", LANG_CBL, cbl_e2e, false, "CBL=17");
-    failures += compile_and_run("e2e_cbl_cpp", LANG_CBL, cbl_e2e, true, "CBL=17");
+    failures += compile_and_run("e2e_cbl_c", LANG_CBL, cbl_e2e, false, "CBL=0017");
+    failures += compile_and_run("e2e_cbl_cpp", LANG_CBL, cbl_e2e, true, "CBL=0017");
 
     const char *cbl_runtime =
         "IDENTIFICATION DIVISION.\n"
@@ -32,9 +32,9 @@ int main(void) {
         "  END-IF.\n"
         "  STOP RUN.\n";
     failures += compile_and_run("runtime_cbl_c", LANG_CBL, cbl_runtime, false,
-                                "DEC=1.75");
+                                "DEC=001.75");
     failures += compile_and_run("runtime_cbl_cpp", LANG_CBL, cbl_runtime, true,
-                                "DEC=1.75");
+                                "DEC=001.75");
 
     const char *cbl_evaluate =
         "IDENTIFICATION DIVISION.\n"
@@ -83,9 +83,9 @@ int main(void) {
         "  DISPLAY 'SCOPED=' TOTAL.\n"
         "  GOBACK.\n";
     failures += compile_and_run("scoped_cbl_c", LANG_CBL, cbl_scoped, false,
-                                "SCOPED=4");
+                                "SCOPED=004");
     failures += compile_and_run("scoped_cbl_cpp", LANG_CBL, cbl_scoped, true,
-                                "SCOPED=4");
+                                "SCOPED=004");
 
     const char *cbl_strings =
         "IDENTIFICATION DIVISION.\n"
@@ -251,10 +251,10 @@ int main(void) {
             "  STOP RUN.\n";
         failures += compile_and_run("data_model_cbl_c", LANG_CBL,
                                     cbl_data_model, false,
-                                    "DATA=7ZBCD[AB   ]WX+1234.50     -54+$ 1,234.50***71.2501");
+                                    "DATA=07ZBCD[AB   ]WX+1234.50     -54+$ 1,234.50***71.2501");
         failures += compile_and_run("data_model_cbl_cpp", LANG_CBL,
                                     cbl_data_model, true,
-                                    "DATA=7ZBCD[AB   ]WX+1234.50     -54+$ 1,234.50***71.2501");
+                                    "DATA=07ZBCD[AB   ]WX+1234.50     -54+$ 1,234.50***71.2501");
     }
 
     failures += expect_cobol_diagnostic(
@@ -366,9 +366,9 @@ int main(void) {
         "  DISPLAY 'FLOW=' N.\n"
         "  STOP RUN.\n";
     failures += compile_and_run("m2_control_c", LANG_CBL, cbl_milestone_control,
-                                false, "FLOW=7");
+                                false, "FLOW=07");
     failures += compile_and_run("m2_control_cpp", LANG_CBL, cbl_milestone_control,
-                                true, "FLOW=7");
+                                true, "FLOW=07");
 
     const char *cbl_milestone_thru =
         "IDENTIFICATION DIVISION.\n"
@@ -401,9 +401,9 @@ int main(void) {
         "  ADD 2 TO N.\n"
         "  EXIT.\n";
     failures += compile_and_run("m2_thru_c", LANG_CBL, cbl_milestone_thru,
-                                false, "THRU=7");
+                                false, "THRU=07");
     failures += compile_and_run("m2_thru_cpp", LANG_CBL, cbl_milestone_thru,
-                                true, "THRU=7");
+                                true, "THRU=07");
 
     const char *cbl_milestone_search =
         "IDENTIFICATION DIVISION.\n"
@@ -455,9 +455,9 @@ int main(void) {
         "  DISPLAY 'CALL=' RESULT.\n"
         "  STOP RUN.\n";
     failures += compile_and_run("m2_call_c", LANG_CBL, cbl_milestone_call,
-                                false, "CALL=8");
+                                false, "CALL=008");
     failures += compile_and_run("m2_call_cpp", LANG_CBL, cbl_milestone_call,
-                                true, "CALL=8");
+                                true, "CALL=008");
 
     const char *cbl_milestone_call_modes =
         "IDENTIFICATION DIVISION.\n"

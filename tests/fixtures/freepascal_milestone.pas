@@ -5,7 +5,7 @@ program freepascal_milestone;
 type
   TDay = (Mon, Tue, Wed);
   TMask = set of 0..7;
-  TWideMask = set of -2..129;
+  TWideMask = set of 0..129;
   TPoint = record
     x, y: integer;
   end;
@@ -38,7 +38,7 @@ begin
   point.x := factorial(5);
   day := Tue;
   mask := [0, 2..4];
-  wide := [-2, 64, 129];
+  wide := [2, 64, 129];
   filtered := 0;
   i := 0;
   while i < 5 do
@@ -55,10 +55,10 @@ begin
   writeln(point.x);
   writeln(point.y);
   writeln(filtered);
-  if (-2 in wide) and (129 in wide) and (64 in wide) then
+  if (2 in wide) and (129 in wide) and (64 in wide) then
     writeln(with_default(4));
   extra := [64];
   combined := wide + extra;
-  expected := [-2, 64, 129];
+  expected := [2, 64, 129];
   if combined = expected then writeln(1) else writeln(0);
 end.

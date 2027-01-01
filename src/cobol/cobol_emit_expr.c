@@ -531,10 +531,17 @@ void cobol_emit_display(Emitter *emitter, const char *expr,
         if (cpp_output) {
             const CobolNode *d = is_lit ? NULL :
                 cobol_find_data(data_list, token);
-            if (d && strcmp(d->type, "decimal") == 0) {
-                aft_emit_text(emitter, " << aft_cobol_decimal_text(");
-                cobol_emit_data_ref(emitter, d);
-                aft_emit_text(emitter, ", %d)", d->decimal_scale);
+            if (d && strcmp(d->type, "char") != 0 &&
+                strcmp(d->type, "edited") != 0 &&
+                d->picture_digits > 0 &&
+                !d->sign_leading && !d->sign_trailing) {
+                aft_emit_text(emitter, " << aft_cobol_decimal_text_pic(");
+                if (strchr(token, '('))
+                    cobol_emit_ref(emitter, data_list, token);
+                else
+                    cobol_emit_data_ref(emitter, d);
+                aft_emit_text(emitter, ", %d, %d)",
+                              d->decimal_scale, d->picture_digits);
             } else if (d && (d->sign_leading || d->sign_trailing)) {
                 aft_emit_text(emitter, " << aft_cobol_signed_text(");
                 cobol_emit_ref(emitter, data_list, token);
@@ -578,6 +585,17 @@ void cobol_emit_display(Emitter *emitter, const char *expr,
                     aft_emit_text(emitter, ", %d));\n", data->sign_trailing);
                     goto next_display_item;
                 }
+                else if (data &&
+                         strcmp(data->type, "char") != 0 &&
+                         strcmp(data->type, "edited") != 0 &&
+                         data->picture_digits > 0) {
+                    aft_emit_indent(emitter);
+                    aft_emit_text(emitter, "aft_cobol_display_decimal(");
+                    cobol_emit_ref(emitter, data_list, token);
+                    aft_emit_text(emitter, ", %d, %d);\n",
+                                  data->decimal_scale, data->picture_digits);
+                    goto next_display_item;
+                }
                 else if (data && data->parent &&
                          strcmp(data->type, "long") == 0) {
                     aft_emit_indent(emitter);
@@ -585,13 +603,6 @@ void cobol_emit_display(Emitter *emitter, const char *expr,
                                   error_stream ? "stderr" : "stdout");
                     cobol_emit_ref(emitter, data_list, token);
                     aft_emit_text(emitter, ");\n");
-                    goto next_display_item;
-                }
-                else if (data && strcmp(data->type, "decimal") == 0) {
-                    aft_emit_indent(emitter);
-                    aft_emit_text(emitter, "aft_cobol_display_decimal(");
-                    cobol_emit_ref(emitter, data_list, token);
-                    aft_emit_text(emitter, ", %d);\n", data->decimal_scale);
                     goto next_display_item;
                 }
                 else if (data && strcmp(data->type, "edited") == 0) fmt = "%s";
