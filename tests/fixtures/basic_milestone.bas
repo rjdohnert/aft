@@ -1,0 +1,39 @@
+10 OPTION BASE 1
+20 DEF FNT(X) = X * 2
+30 DIM A%(2, 2), T$(2)
+40 DATA 2.5, -1.5, " AbC "
+50 READ Q%, A%(1, 2), T$(1)
+60 RESTORE 40
+70 READ Q2%, A%(2, 1), T$(2)
+80 Z = 0
+90 IF Q% = 2 AND T$(1) = " AbC " THEN
+100   Z = 1
+110 ELSE
+120   Z = -1
+130 END IF
+140 IF Z = 1 THEN Z = 2 ELSE Z = 3
+150 FOR I% = 5 TO 1 STEP -2
+160   Z = Z + I%
+170 NEXT
+180 DO
+190   Z = Z + 1
+200   IF Z > 11 THEN EXIT DO
+210 LOOP WHILE Z < 20
+215 DO
+216   FOR J% = 1 TO 2
+217     Z = Z + 1
+218     EXIT DO
+219   NEXT
+220 LOOP
+225 GOSUB 900
+230 PRINT "CORE="; Z; "|"; A%(1, 2); "|"; A%(2, 1); "|";
+235 PRINT LEFT$(LTRIM$(T$(1)), 2); "|"; MID$(T$(2), 2, 2); "|";
+240 PRINT STRING$(3, "q"); "|"; VAL("12.5"); "|"; FNT(3); "|";
+245 PRINT CINT(2.5); "|"; CLNG(3.5)
+250 END
+900 Z = Z + 1
+910 GOSUB 950
+920 Z = Z + 3
+930 RETURN
+950 Z = Z + 2
+960 RETURN

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DAFT_ENABLE_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  linux-sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install reference compilers
+        run: sudo apt-get update && sudo apt-get install -y fpc gfortran gnucobol
+      - name: Configure with ASan/UBSan
+        run: cmake -S . -B build-sanitize -DCMAKE_BUILD_TYPE=Debug -DAFT_ENABLE_SANITIZERS=ON -DAFT_ENABLE_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build-sanitize --parallel
+      - name: Test
+        run: ctest --test-dir build-sanitize --output-on-failure
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+  wsl:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Vampire/setup-wsl@v3
+        with:
+          distribution: Ubuntu-24.04
+      - name: Install build tools
+        shell: wsl-bash {0}
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build build-essential
+      - name: Configure
+        shell: wsl-bash {0}
+        run: cmake -S . -B build-wsl -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build and test
+        shell: wsl-bash {0}
+        run: cmake --build build-wsl --parallel && ctest --test-dir build-wsl --output-on-failure
