@@ -40,9 +40,21 @@ char *cobol_read_file(const char *path) {
     return text;
 }
 
+static bool cobol_path_append(char *path, size_t capacity, const char *part) {
+    size_t used = strlen(path), length = strlen(part);
+    if (length >= capacity - used) return false;
+    memcpy(path + used, part, length + 1);
+    return true;
+}
+
 char *cobol_copybook_path(const char *base_dir, const char *name) {
     static const char *suffixes[] = {"", ".cpy", ".CPY", ".cbl", ".COB"};
     static const char *copies[] = {"", "copy", "copybooks"};
+#ifdef _WIN32
+    const char *separator = "\\";
+#else
+    const char *separator = "/";
+#endif
     char path[2048];
     for (size_t path_index = 0;
          path_index < (size_t)cobol_copy_path_count + 1; path_index++) {
@@ -50,68 +62,27 @@ char *cobol_copybook_path(const char *base_dir, const char *name) {
                                      ? cobol_copy_paths[path_index] : NULL;
     for (size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++) {
         for (size_t j = 0; j < sizeof(suffixes) / sizeof(suffixes[0]); j++) {
+            path[0] = '\0';
+            const char *root = NULL;
+            const char *directory = copies[i];
             if (configured && configured[0]) {
-                if (configured[0] == '/' || configured[0] == '\\' ||
-                    (configured[1] == ':'))
-                    snprintf(path, sizeof(path), "%s%c%s", configured,
-#ifdef _WIN32
-                             '\\',
-#else
-                             '/',
-#endif
-                             name);
-                else if (cobol_copy_config_root[0])
-                    snprintf(path, sizeof(path), "%.850s%c%.850s%c%s",
-                             cobol_copy_config_root,
-#ifdef _WIN32
-                             '\\', configured, '\\',
-#else
-                             '/', configured, '/',
-#endif
-                             name);
-                else if (base_dir && base_dir[0])
-                    snprintf(path, sizeof(path), "%s%c%s%c%s", base_dir,
-#ifdef _WIN32
-                             '\\', configured, '\\',
-#else
-                             '/', configured, '/',
-#endif
-                             name);
-                else snprintf(path, sizeof(path), "%s%c%s", configured,
-#ifdef _WIN32
-                              '\\',
-#else
-                              '/',
-#endif
-                              name);
-            } else if (base_dir && base_dir[0])
-                snprintf(path, sizeof(path), "%s%s%s%s%s",
-                         base_dir,
-#ifdef _WIN32
-                         "\\",
-#else
-                         "/",
-#endif
-                         copies[i][0] ? copies[i] : "",
-                         copies[i][0] ?
-#ifdef _WIN32
-                         "\\" :
-#else
-                         "/" :
-#endif
-                         "",
-                         name);
-            else if (copies[i][0])
-                snprintf(path, sizeof(path), "%s%c%s", copies[i],
-#ifdef _WIN32
-                         '\\',
-#else
-                         '/',
-#endif
-                         name);
-            else
-                snprintf(path, sizeof(path), "%s", name);
-            strncat(path, suffixes[j], sizeof(path) - strlen(path) - 1);
+                directory = configured;
+                if (configured[0] != '/' && configured[0] != '\\' &&
+                    configured[1] != ':')
+                    root = cobol_copy_config_root[0] ? cobol_copy_config_root
+                                                     : base_dir;
+            } else {
+                root = base_dir;
+            }
+            if ((root && root[0] &&
+                 (!cobol_path_append(path, sizeof(path), root) ||
+                  !cobol_path_append(path, sizeof(path), separator))) ||
+                (directory[0] &&
+                 (!cobol_path_append(path, sizeof(path), directory) ||
+                  !cobol_path_append(path, sizeof(path), separator))) ||
+                !cobol_path_append(path, sizeof(path), name) ||
+                !cobol_path_append(path, sizeof(path), suffixes[j]))
+                continue;
             FILE *file = fopen(path, "rb");
             if (file) {
                 fclose(file);

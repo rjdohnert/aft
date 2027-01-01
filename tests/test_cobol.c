@@ -1,4 +1,5 @@
 #include "test_harness.h"
+#include "cobol_internal.h"
 
 int main(void) {
     int failures = 0;
@@ -343,6 +344,36 @@ int main(void) {
         remove(manifest_path);
         (void)aft_test_rmdir("bin/configured-copy");
     }
+#ifndef _WIN32
+    {
+        FILE *copy = fopen("bin/probe.cpy", "w");
+        if (!copy) {
+            fprintf(stderr, "Cannot create long-path copybook fixture\n");
+            failures++;
+        } else {
+            fputs("01 WRONG-BOOK PIC 9.\n", copy);
+            fclose(copy);
+            char base[2038] = "bin";
+            for (size_t i = 3; i < sizeof(base) - 1; i += 2) {
+                base[i] = '/';
+                base[i + 1] = '.';
+            }
+            base[sizeof(base) - 1] = '\0';
+            CobolBuffer output = {0};
+            char diagnostic[512] = {0};
+            cobol_load_copy_paths(NULL);
+            if (cobol_preprocess("COPY \"probe.cpyX\".\n", base, &output,
+                                 diagnostic, sizeof(diagnostic), 0) ||
+                !strstr(diagnostic, "copybook not found")) {
+                fprintf(stderr, "Overlong COPY path was not rejected: %s\n",
+                        diagnostic);
+                failures++;
+            }
+            free(output.text);
+            remove("bin/probe.cpy");
+        }
+    }
+#endif
 
     const char *cbl_milestone_control =
         "IDENTIFICATION DIVISION.\n"
